@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Korean Classroom Quest v3</title>
+  <style>
+    :root{
+      --bg:#f7f3ea;
+      --card:#fffdf7;
+      --ink:#25221d;
+      --muted:#746b5d;
+      --brand:#ffbf45;
+      --brandDark:#eda51e;
+      --ok:#1f8a4c;
+      --bad:#c23a3a;
+      --line:#eadfcb;
+      --soft:#f4ecd8;
+      --shadow:0 12px 32px rgba(0,0,0,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(255,191,69,.30), transparent 34%),
+        radial-gradient(circle at bottom left, rgba(107,182,255,.22), transparent 38%),
+        var(--bg);
+      color:var(--ink);
+      min-height:100vh;
+    }
+    .wrap{max-width:1040px;margin:0 auto;padding:20px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}
+    h1{margin:0;font-size:clamp(28px,4vw,46px);line-height:1.05}
+    .subtitle{margin:8px 0 0;color:var(--muted);font-size:17px}
+    .pill{
+      background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+      border-radius:999px;padding:10px 14px;font-weight:800;white-space:nowrap;
+    }
+    .tabs{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin:18px 0}
+    button{
+      border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);
+      padding:13px 14px;font:inherit;font-weight:800;cursor:pointer;
+      transition:.15s transform,.15s filter,.15s background;
+    }
+    button:hover{transform:translateY(-1px)}
+    button:active{transform:translateY(1px)}
+    .tab.active,.primary{background:var(--brand)}
+    .primary:hover{filter:brightness(.98)}
+    .secondary{background:#e9f4ff}
+    .danger{background:#ffe7e7}
+    .card{
+      background:rgba(255,253,247,.94);
+      border:1px solid var(--line);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:22px;
+    }
+    .topline{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+      padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--line);
+    }
+    .modeTitle{font-size:18px;font-weight:900}
+    .stats{display:flex;gap:9px;flex-wrap:wrap}
+    .stat{background:var(--soft);border-radius:999px;padding:8px 12px;font-weight:800}
+    .settings{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    .small{font-size:14px;padding:10px 12px;border-radius:13px}
+    .question{text-align:center;padding:14px 0 18px}
+    .emoji{font-size:78px;line-height:1.05;margin-bottom:12px}
+    .emoji.hidden{display:none}
+    .prompt{
+      font-size:clamp(28px,5vw,46px);
+      font-weight:900;
+      margin:6px 0;
+      line-height:1.25;
+    }
+    .subPrompt{font-size:17px;color:var(--muted);min-height:25px;margin-top:8px}
+    .ko{direction:ltr;unicode-bidi:isolate}
+    .answers{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+    .answer{
+      min-height:64px;
+      font-size:20px;
+      direction:ltr;
+      unicode-bidi:isolate;
+      border:2px solid var(--line);
+    }
+    .answer.correct{border-color:var(--ok);background:#eaf8ef}
+    .answer.wrong{border-color:var(--bad);background:#fdecec}
+    .typeArea{max-width:580px;margin:0 auto}
+    input[type=text]{
+      width:100%;
+      padding:16px 18px;
+      border-radius:18px;
+      border:2px solid var(--line);
+      background:#fff;
+      font:inherit;
+      font-size:23px;
+      text-align:center;
+      direction:rtl;
+    }
+    .feedback{
+      margin-top:16px;
+      min-height:58px;
+      padding:15px 16px;
+      border-radius:18px;
+      background:#f5f0e5;
+      line-height:1.55;
+      font-size:18px;
+    }
+    .feedback.ok{background:#eaf8ef;color:#10572d}
+    .feedback.bad{background:#fdecec;color:#7a1d1d}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .hidden{display:none!important}
+    @media(max-width:980px){.tabs{grid-template-columns:repeat(4,1fr)}}
+    @media(max-width:650px){
+      header{display:block}
+      .pill{display:inline-block;margin-top:12px}
+      .tabs{grid-template-columns:repeat(2,1fr)}
+      .answers{grid-template-columns:1fr}
+      .card{padding:18px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Korean Classroom Quest</h1>
+        <p class="subtitle">תרגול נקי בלי רמזים מיותרים: אוצר מילים, מספרים, מונים ודיאלוגים.</p>
+      </div>
+      <div class="pill">🇰🇷 한국어</div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-mode="mixed">מעורב</button>
+      <button class="tab" data-mode="hebrewVocab">אוצר מילים</button>
+      <button class="tab" data-mode="what">מה זה?</button>
+      <button class="tab" data-mode="have">יש / אין</button>
+      <button class="tab" data-mode="count">כמה יש?</button>
+      <button class="tab" data-mode="numbers">מספרים</button>
+      <button class="tab" data-mode="counters">מונים</button>
+      <button class="tab" data-mode="order">הזמנה</button>
+    </nav>
+
+    <main class="card">
+      <div class="topline">
+        <div class="modeTitle" id="modeTitle">מעורב</div>
+        <div class="stats">
+          <span class="stat">ניקוד: <span id="score">0</span></span>
+          <span class="stat">שאלה: <span id="qnum">1</span></span>
+          <span class="stat">טעויות: <span id="mistakeCount">0</span></span>
+          <span class="stat" id="deckStat">תור מילים: <span id="deckCount">0</span></span>
+        </div>
+      </div>
+
+      <div class="settings">
+        <button class="small secondary" id="counterToggle">הסתר מונה: כבוי</button>
+      </div>
+
+      <section class="question">
+        <div class="emoji" id="emoji"></div>
+        <div class="prompt ko" id="prompt"></div>
+        <div class="subPrompt" id="subPrompt"></div>
+      </section>
+
+      <section id="mcArea" class="answers"></section>
+
+      <section id="typeArea" class="typeArea hidden">
+        <input id="typedAnswer" type="text" placeholder="תשובה בעברית" autocomplete="off" />
+        <div class="actions" style="justify-content:center">
+          <button class="primary" id="checkTyped">בדוק</button>
+        </div>
+      </section>
+
+      <div class="feedback" id="feedback">ענה כדי להתחיל.</div>
+
+      <div class="actions">
+        <button class="primary" id="nextBtn">שאלה הבאה</button>
+        <button class="secondary" id="reviewBtn">תרגל טעויות</button>
+        <button class="danger" id="resetBtn">איפוס</button>
+      </div>
+    </main>
+  </div>
+
+<script>
+const objects = [
+  {id:"pencil", ko:"연필", he:"עיפרון", emoji:"✏️", counter:"개", accepts:["עיפרון","עפרון","עיפרונות","עפרונות"]},
+  {id:"eraser", ko:"지우개", he:"מחק", emoji:"🧽", counter:"개", accepts:["מחק","מחקים"]},
+  {id:"book", ko:"책", he:"ספר", emoji:"📘", counter:"권", accepts:["ספר","ספרים"]},
+  {id:"dictionary", ko:"사전", he:"מילון", emoji:"📖🔎", counter:"권", accepts:["מילון","מילונים"]},
+  {id:"desk", ko:"책상", he:"שולחן כתיבה", emoji:"🪵✏️", counter:"개", accepts:["שולחן כתיבה","שולחן","שולחנות כתיבה","שולחנות"]},
+  {id:"chair", ko:"의자", he:"כיסא", emoji:"💺", counter:"개", accepts:["כיסא","כסא","כיסאות","כסאות"]},
+  {id:"pencilcase", ko:"필통", he:"קלמר", emoji:"🧰✏️", counter:"개", accepts:["קלמר","קלמרים"]},
+  {id:"pen", ko:"볼펜", he:"עט", emoji:"🖊️", counter:"개", accepts:["עט","עטים"]},
+  {id:"bag", ko:"가방", he:"תיק", emoji:"🎒", counter:"개", accepts:["תיק","תיקים"]},
+  {id:"shoes", ko:"구두", he:"נעליים", emoji:"👞", counter:null, accepts:["נעל","נעליים","נעלים"]},
+  {id:"hat", ko:"모자", he:"כובע", emoji:"🧢", counter:"개", accepts:["כובע","כובעים"]},
+  {id:"watch", ko:"시계", he:"שעון", emoji:"⌚", counter:"개", accepts:["שעון","שעונים"]},
+  {id:"glasses", ko:"안경", he:"משקפיים", emoji:"👓", counter:"개", accepts:["משקפיים","משקפים","זוג משקפיים","זוג משקפים"]},
+  {id:"phone", ko:"핸드폰", he:"טלפון נייד", emoji:"📱", counter:"개", accepts:["טלפון","טלפון נייד","פלאפון","סלולרי","טלפונים","טלפונים ניידים"]},
+  {id:"earphones", ko:"이어폰", he:"אוזניות", emoji:"🎧", counter:"개", accepts:["אוזנייה","אוזניה","אוזניות"]},
+  {id:"laptop", ko:"노트북", he:"לפטופ", emoji:"💻", counter:"개", accepts:["לפטופ","לפטופים","מחשב נייד","מחשבים ניידים","נייד"]},
+  {id:"camera", ko:"카메라", he:"מצלמה", emoji:"📷", counter:"개", accepts:["מצלמה","מצלמות"]},
+  {id:"computer", ko:"컴퓨터", he:"מחשב", emoji:"🖥️", counter:"개", accepts:["מחשב","מחשבים"]},
+  {id:"copier", ko:"복사기", he:"מכונת צילום", emoji:"🖨️", counter:"개", accepts:["מכונת צילום","מכונות צילום","מכונת העתקה"]},
+  {id:"umbrella", ko:"우산", he:"מטרייה", emoji:"☂️", counter:"개", accepts:["מטרייה","מטריה","מטריות"]},
+  {id:"cup", ko:"컵", he:"כוס", emoji:"☕", counter:"개", accepts:["כוס","כוסות"]},
+  {id:"apple", ko:"사과", he:"תפוח", emoji:"🍎", counter:"개", accepts:["תפוח","תפוחים"]},
+  {id:"friend", ko:"친구", he:"חבר", emoji:"🧑‍🤝‍🧑", counter:"명", accepts:["חבר","חברה","חברים","חברות","ידיד","ידידה","ידידים","ידידות"]},
+  {id:"water", ko:"물", he:"מים", emoji:"💧", counter:"병", accepts:["מים","בקבוק מים","בקבוקי מים"]},
+  {id:"notebook", ko:"공책", he:"מחברת", emoji:"📓", counter:"권", accepts:["מחברת","מחברות"]},
+  {id:"envelope", ko:"봉투", he:"מעטפה", emoji:"✉️", counter:"장", accepts:["מעטפה","מעטפות"]},
+  {id:"scissors", ko:"가위", he:"מספריים", emoji:"✂️", counter:"개", accepts:["מספריים","מספרים"]},
+  {id:"bike", ko:"자전거", he:"אופניים", emoji:"🚲", counter:"개", accepts:["אופניים","אופנים","זוג אופניים","אופן"]},
+  {id:"candy", ko:"사탕", he:"סוכרייה", emoji:"🍬", counter:"개", accepts:["סוכרייה","סוכריה","סוכריות","ממתק","ממתקים"]}
+];
+
+const drinks = [
+  {id:"coffee", ko:"커피", he:"קפה", emoji:"☕", accepts:["קפה"]},
+  {id:"greentea", ko:"녹차", he:"תה ירוק", emoji:"🍵", accepts:["תה ירוק"]},
+  {id:"lemontea", ko:"레몬차", he:"תה לימון", emoji:"🍋", accepts:["תה לימון","לימונדה"]},
+  {id:"cola", ko:"콜라", he:"קולה", emoji:"🥤", accepts:["קולה"]},
+  {id:"cider", ko:"사이다", he:"סיידר / משקה מוגז", emoji:"🥤", accepts:["סיידר","משקה מוגז","סודה"]},
+  {id:"orangejuice", ko:"오렌지주스", he:"מיץ תפוזים", emoji:"🍊", accepts:["מיץ תפוזים","מיץ תפוז"]},
+  {id:"beer", ko:"맥주", he:"בירה", emoji:"🍺", accepts:["בירה","בירות"]}
+];
+
+const expressions = [
+  {id:"thanksFormal", ko:"감사합니다", he:"תודה", accepts:["תודה","תודה רבה"]},
+  {id:"thanks", ko:"고마워요", he:"תודה", accepts:["תודה","תודה רבה"]},
+  {id:"sorry", ko:"미안해요", he:"סליחה", accepts:["סליחה","מצטער","מצטערת","אני מצטער","אני מצטערת"]},
+  {id:"excuse", ko:"여기요", he:"סליחה / כאן בבקשה", accepts:["סליחה","כאן בבקשה","פה בבקשה"]},
+  {id:"pleaseGive", ko:"주세요", he:"תן לי בבקשה", accepts:["תן לי בבקשה","תני לי בבקשה","תנו לי בבקשה","בבקשה","אני רוצה"]},
+  {id:"here", ko:"여기 있어요", he:"הנה / זה כאן", accepts:["הנה","זה כאן","כאן","יש כאן"]},
+  {id:"mine", ko:"제 거예요", he:"זה שלי", accepts:["זה שלי","שלי"]},
+  {id:"whatThis", ko:"이게 뭐예요?", he:"מה זה?", accepts:["מה זה","מה זה?"]},
+  {id:"whatThat", ko:"그거 뭐예요?", he:"מה זה שם?", accepts:["מה זה שם","מה זה","מה זה?"]},
+  {id:"whose", ko:"누구 거예요?", he:"של מי זה?", accepts:["של מי זה","של מי זה?"]},
+  {id:"exists", ko:"있어요", he:"יש", accepts:["יש","יש לי","ישנו","קיים"]},
+  {id:"notExists", ko:"없어요", he:"אין", accepts:["אין","אין לי","לא קיים"]}
+];
+
+const numberWords = [
+  ["하나","אחד / אחת",["אחד","אחת","1"]],
+  ["둘","שניים / שתיים",["שניים","שתיים","שני","שתי","2"]],
+  ["셋","שלוש / שלושה",["שלוש","שלושה","3"]],
+  ["넷","ארבע / ארבעה",["ארבע","ארבעה","4"]],
+  ["다섯","חמש / חמישה",["חמש","חמישה","5"]],
+  ["여섯","שש / שישה",["שש","שישה","6"]],
+  ["일곱","שבע / שבעה",["שבע","שבעה","7"]],
+  ["여덟","שמונה",["שמונה","8"]],
+  ["아홉","תשע / תשעה",["תשע","תשעה","9"]],
+  ["열","עשר / עשרה",["עשר","עשרה","10"]],
+  ["열하나","אחת עשרה / אחד עשר",["אחת עשרה","אחד עשר","11"]],
+  ["열둘","שתים עשרה / שנים עשר",["שתים עשרה","שתיים עשרה","שנים עשר","שניים עשר","12"]],
+  ["열셋","שלוש עשרה / שלושה עשר",["שלוש עשרה","שלושה עשר","13"]],
+  ["열넷","ארבע עשרה / ארבעה עשר",["ארבע עשרה","ארבעה עשר","14"]],
+  ["열다섯","חמש עשרה / חמישה עשר",["חמש עשרה","חמישה עשר","15"]],
+  ["열여섯","שש עשרה / שישה עשר",["שש עשרה","שישה עשר","16"]],
+  ["열일곱","שבע עשרה / שבעה עשר",["שבע עשרה","שבעה עשר","17"]],
+  ["열여덟","שמונה עשרה / שמונה עשר",["שמונה עשרה","שמונה עשר","18"]],
+  ["열아홉","תשע עשרה / תשעה עשר",["תשע עשרה","תשעה עשר","19"]],
+  ["스물","עשרים",["עשרים","20"]]
+].map((x,i)=>({id:"num"+(i+1), ko:x[0], he:x[1], accepts:x[2]}));
+
+const counterWords = [
+  {id:"ctrGe", ko:"개", he:"מונה לחפצים / דברים", accepts:["מונה לחפצים","חפצים","דברים","דבר","חפץ"]},
+  {id:"ctrMyeong", ko:"명", he:"מונה לאנשים", accepts:["מונה לאנשים","אנשים","אדם","איש","אישה","אנשימ"]},
+  {id:"ctrByeong", ko:"병", he:"מונה לבקבוקים", accepts:["מונה לבקבוקים","בקבוקים","בקבוק"]},
+  {id:"ctrGwon", ko:"권", he:"מונה לספרים / מחברות", accepts:["מונה לספרים","ספרים","ספר","מחברות","מחברת"]},
+  {id:"ctrJang", ko:"장", he:"מונה לדפים / מעטפות", accepts:["מונה לדפים","דפים","דף","מעטפות","מעטפה"]},
+  {id:"ctrMari", ko:"마리", he:"מונה לחיות", accepts:["מונה לחיות","חיות","חיה","בעלי חיים"]},
+  {id:"ctrSongi", ko:"송이", he:"מונה לפרחים", accepts:["מונה לפרחים","פרחים","פרח"]}
+];
+
+function uniqueByKo(list){
+  const seen = new Set();
+  return list.filter(item => {
+    if(seen.has(item.ko)) return false;
+    seen.add(item.ko);
+    return true;
+  });
+}
+
+const allVocab = uniqueByKo(objects.concat(drinks, expressions, numberWords, counterWords));
+const countItems = objects.filter(x => x.counter);
+const visualItems = objects.filter(x => x.emoji && !["friend"].includes(x.id));
+const orderItems = [
+  ...drinks.map(x=>({...x, counter:null})),
+  ...objects.filter(x => ["eraser","pen","notebook","envelope","scissors","book","pencil"].includes(x.id))
+];
+
+const nativeNumbers = {
+  1:"하나", 2:"둘", 3:"셋", 4:"넷", 5:"다섯", 6:"여섯", 7:"일곱", 8:"여덟", 9:"아홉", 10:"열",
+  11:"열하나", 12:"열둘", 13:"열셋", 14:"열넷", 15:"열다섯", 16:"열여섯", 17:"열일곱", 18:"열여덟", 19:"열아홉", 20:"스물"
+};
+const beforeCounter = {1:"한",2:"두",3:"세",4:"네",5:"다섯",6:"여섯",7:"일곱",8:"여덟",9:"아홉",10:"열"};
+const sino = {1:"일",2:"이",3:"삼",4:"사",5:"오"};
+const counters = ["개","명","병","권","장"];
+const counterNames = {개:"חפצים", 명:"אנשים", 병:"בקבוקים", 권:"ספרים/מחברות", 장:"דפים/מעטפות"};
+
+let mode = "mixed";
+let score = 0;
+let qnum = 1;
+let mistakes = [];
+let current = null;
+let reviewMode = false;
+let hideCounter = false;
+let vocabDeck = [];
+let vocabWrongCount = {};
+let skippedAfterThree = 0;
+
+const $ = id => document.getElementById(id);
+const shuffle = arr => [...arr].sort(()=>Math.random() - 0.5);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const randInt = (min,max) => Math.floor(Math.random() * (max-min+1)) + min;
+
+function resetVocabDeck(){
+  vocabDeck = shuffle(allVocab);
+  vocabWrongCount = {};
+  skippedAfterThree = 0;
+}
+
+function takeVocab(){
+  if(vocabDeck.length === 0){
+    vocabDeck = shuffle(allVocab);
+    vocabWrongCount = {};
+  }
+  return vocabDeck.shift();
+}
+
+function putBackRandom(item){
+  const index = Math.floor(Math.random() * (vocabDeck.length + 1));
+  vocabDeck.splice(index, 0, item);
+}
+
+function normalizeHebrew(s){
+  return (s || "")
+    .trim()
+    .replace(/[.,!?;:'"״׳()\[\]{}]/g, "")
+    .replace(/־/g, "-")
+    .replace(/\s+/g, " ")
+    .replace(/ך/g, "כ")
+    .replace(/ם/g, "מ")
+    .replace(/ן/g, "נ")
+    .replace(/ף/g, "פ")
+    .replace(/ץ/g, "צ")
+    .toLowerCase();
+}
+
+function withoutArticle(s){
+  return normalizeHebrew(s).split(" ").map(w => w.length > 2 && w.startsWith("ה") ? w.slice(1) : w).join(" ");
+}
+
+function accepted(input, answers){
+  const a = normalizeHebrew(input);
+  const b = withoutArticle(input);
+  return answers.some(ans => {
+    const x = normalizeHebrew(ans);
+    const y = withoutArticle(ans);
+    return a === x || a === y || b === x || b === y;
+  });
+}
+
+function endsWithVowel(ko){
+  const ch = ko.charCodeAt(ko.length - 1);
+  if(ch < 0xAC00 || ch > 0xD7A3) return false;
+  return ((ch - 0xAC00) % 28) === 0;
+}
+
+function ieyo(ko){
+  return ko + (endsWithVowel(ko) ? "예요" : "이에요");
+}
+
+function repeatEmoji(emoji, n){
+  return Array.from({length:n}, () => emoji).join(" ");
+}
+
+function updateUI(){
+  $("score").textContent = score;
+  $("qnum").textContent = qnum;
+  $("mistakeCount").textContent = mistakes.length;
+  $("deckCount").textContent = vocabDeck.length;
+  $("modeTitle").textContent = modeTitle(mode) + (reviewMode ? " — חזרה על טעויות" : "");
+  $("counterToggle").textContent = "הסתר מונה: " + (hideCounter ? "פועל" : "כבוי");
+  const showCounterToggle = mode === "count" || mode === "mixed";
+  $("counterToggle").classList.toggle("hidden", !showCounterToggle);
+  $("deckStat").classList.toggle("hidden", !(mode === "hebrewVocab" || mode === "mixed"));
+}
+
+function modeTitle(m){
+  return {
+    mixed:"מעורב",
+    hebrewVocab:"אוצר מילים",
+    what:"מה זה?",
+    have:"יש / אין",
+    count:"כמה יש?",
+    numbers:"מספרים",
+    counters:"מונים",
+    order:"הזמנה"
+  }[m];
+}
+
+function makeOptions(correct, pool){
+  const out = [correct];
+  for(const item of shuffle(pool)){
+    if(out.length >= 4) break;
+    if(!out.includes(item)) out.push(item);
+  }
+  return shuffle(out);
+}
+
+function wrongCounter(correct){
+  return pick(counters.filter(c => c !== correct));
+}
+
+function buildQuestion(){
+  if(reviewMode && mistakes.length){
+    const m = pick(mistakes);
+    return {...m, fromReview:true, done:false};
+  }
+
+  const types = mode === "mixed"
+    ? ["hebrewVocab","what","have","count","numbers","counters","order"]
+    : [mode];
+
+  const type = pick(types);
+
+  if(type === "hebrewVocab"){
+    const item = takeVocab();
+    return {
+      type:"typedVocab",
+      vocabItem:item,
+      emoji:"",
+      prompt:item.ko,
+      subPrompt:"",
+      answer:item.he,
+      accepted:item.accepts || [item.he],
+      explain:`${item.ko} = ${item.he}`
+    };
+  }
+
+  if(type === "what"){
+    const item = pick(visualItems);
+    const answer = ieyo(item.ko);
+    const pool = visualItems.map(x => ieyo(x.ko));
+    return {
+      type:"mc",
+      emoji:item.emoji,
+      prompt:"이게 뭐예요?",
+      subPrompt:"",
+      answer,
+      options:makeOptions(answer, pool),
+      explain:`התשובה: ${answer}`
+    };
+  }
+
+  if(type === "have"){
+    const item = pick(objects.concat(drinks));
+    const hasIt = Math.random() > 0.5;
+    return {
+      type:"mc",
+      emoji:item.emoji ? item.emoji + (hasIt ? " ✅" : " ❌") : (hasIt ? "✅" : "❌"),
+      prompt:`${item.ko} 있어요?`,
+      subPrompt:"",
+      answer:hasIt ? "네, 있어요." : "아니요, 없어요.",
+      options:shuffle(["네, 있어요.","아니요, 없어요."]),
+      explain:`התשובה: ${hasIt ? "네, 있어요." : "아니요, 없어요."}`
+    };
+  }
+
+  if(type === "count"){
+    const item = pick(countItems);
+    const n = randInt(1,5);
+    const correct = `${beforeCounter[n]} ${item.counter} 있어요.`;
+    let opts;
+    if(hideCounter){
+      opts = [
+        correct,
+        `${beforeCounter[n]} ${wrongCounter(item.counter)} 있어요.`,
+        `${beforeCounter[n === 5 ? 4 : n + 1]} ${item.counter} 있어요.`,
+        `${beforeCounter[n === 1 ? 5 : n - 1]} ${wrongCounter(item.counter)} 있어요.`
+      ];
+    } else {
+      opts = [1,2,3,4,5].map(i => `${beforeCounter[i]} ${item.counter} 있어요.`);
+    }
+    return {
+      type:"mc",
+      emoji:repeatEmoji(item.emoji, n),
+      prompt:hideCounter ? `${item.ko} 몇 ___ 있어요?` : `${item.ko} 몇 ${item.counter} 있어요?`,
+      subPrompt:"",
+      answer:correct,
+      options:makeOptions(correct, opts),
+      explain:`התשובה: ${correct}`
+    };
+  }
+
+  if(type === "numbers"){
+    const n = randInt(1,20);
+    if(Math.random() > 0.5){
+      return {
+        type:"mc",
+        emoji:"",
+        prompt:String(n),
+        subPrompt:"בחר את שם המספר בקוריאנית",
+        answer:nativeNumbers[n],
+        options:makeOptions(nativeNumbers[n], Object.values(nativeNumbers)),
+        explain:`${n} = ${nativeNumbers[n]}`
+      };
+    } else {
+      return {
+        type:"mc",
+        emoji:"",
+        prompt:nativeNumbers[n],
+        subPrompt:"בחר את המספר",
+        answer:String(n),
+        options:makeOptions(String(n), Object.keys(nativeNumbers)),
+        explain:`${nativeNumbers[n]} = ${n}`
+      };
+    }
+  }
+
+  if(type === "counters"){
+    if(Math.random() > 0.45){
+      const item = pick(countItems);
+      return {
+        type:"mc",
+        emoji:item.emoji,
+        prompt:item.ko,
+        subPrompt:"בחר מונה מתאים",
+        answer:item.counter,
+        options:makeOptions(item.counter, counters),
+        explain:`${item.ko} → ${item.counter} (${counterNames[item.counter]})`
+      };
+    } else {
+      const item = pick(countItems);
+      const n = randInt(1,5);
+      const correct = `${beforeCounter[n]} ${item.counter}`;
+      const opts = [
+        correct,
+        n <= 4 ? `${nativeNumbers[n]} ${item.counter}` : `${beforeCounter[4]} ${item.counter}`,
+        `${beforeCounter[n]} ${wrongCounter(item.counter)}`,
+        `${sino[n]} ${item.counter}`
+      ];
+      return {
+        type:"mc",
+        emoji:repeatEmoji(item.emoji, n),
+        prompt:`${item.ko} ${n}`,
+        subPrompt:"בחר מספר + מונה",
+        answer:correct,
+        options:makeOptions(correct, opts),
+        explain:`${item.ko} ${n} → ${correct}`
+      };
+    }
+  }
+
+  if(type === "order"){
+    if(Math.random() > 0.45){
+      const item = pick(orderItems.filter(x => !x.counter));
+      const correct = `${item.ko} 주세요.`;
+      return {
+        type:"mc",
+        emoji:item.emoji || "",
+        prompt:item.ko,
+        subPrompt:"בחר משפט בקשה",
+        answer:correct,
+        options:shuffle([correct, `${item.ko} 있어요?`, `${item.ko} 없어요.`, ieyo(item.ko)]),
+        explain:`התשובה: ${correct}`
+      };
+    } else {
+      const item = pick(orderItems.filter(x => x.counter));
+      const n = randInt(1,5);
+      const correct = `${item.ko} ${beforeCounter[n]} ${item.counter} 주세요.`;
+      const opts = [
+        correct,
+        `${item.ko} ${nativeNumbers[n]} ${item.counter} 주세요.`,
+        `${item.ko} ${beforeCounter[n]} ${wrongCounter(item.counter)} 주세요.`,
+        `${item.ko} ${beforeCounter[n]} ${item.counter} 있어요.`
+      ];
+      return {
+        type:"mc",
+        emoji:repeatEmoji(item.emoji, n),
+        prompt:`${item.ko} ${n}`,
+        subPrompt:"בחר משפט בקשה",
+        answer:correct,
+        options:makeOptions(correct, opts),
+        explain:`התשובה: ${correct}`
+      };
+    }
+  }
+}
+
+function render(){
+  current = buildQuestion();
+  updateUI();
+
+  $("emoji").classList.toggle("hidden", !current.emoji);
+  $("emoji").textContent = current.emoji || "";
+  $("prompt").textContent = current.prompt;
+  $("subPrompt").textContent = current.subPrompt || "";
+
+  $("feedback").className = "feedback";
+  $("feedback").textContent = current.fromReview ? "נסה שוב." : "ענה כדי להתחיל.";
+
+  $("mcArea").classList.toggle("hidden", current.type !== "mc");
+  $("typeArea").classList.toggle("hidden", current.type !== "typedVocab");
+  $("typedAnswer").value = "";
+
+  if(current.type === "mc"){
+    $("mcArea").innerHTML = current.options.map(x => `<button class="answer ko">${x}</button>`).join("");
+    document.querySelectorAll(".answer").forEach(btn => {
+      btn.addEventListener("click", () => checkMC(btn.textContent, btn));
+    });
+  } else {
+    $("mcArea").innerHTML = "";
+    setTimeout(() => $("typedAnswer").focus(), 60);
+  }
+}
+
+function saveMistake(){
+  mistakes.push({
+    type:current.type,
+    vocabItem:current.vocabItem,
+    emoji:current.emoji,
+    prompt:current.prompt,
+    subPrompt:current.subPrompt,
+    answer:current.answer,
+    accepted:current.accepted,
+    options:current.options,
+    explain:current.explain
+  });
+}
+
+function removeReviewed(){
+  if(!current.fromReview) return;
+  const idx = mistakes.findIndex(m => m.prompt === current.prompt && m.answer === current.answer);
+  if(idx >= 0) mistakes.splice(idx,1);
+}
+
+function checkMC(chosen, btn){
+  if(!current || current.done) return;
+  current.done = true;
+  const ok = chosen === current.answer;
+  if(ok){
+    score += current.fromReview ? 2 : 1;
+    btn.classList.add("correct");
+    $("feedback").className = "feedback ok";
+    $("feedback").textContent = "נכון. " + current.explain;
+    removeReviewed();
+  } else {
+    btn.classList.add("wrong");
+    document.querySelectorAll(".answer").forEach(b => {
+      if(b.textContent === current.answer) b.classList.add("correct");
+    });
+    $("feedback").className = "feedback bad";
+    $("feedback").textContent = "התשובה: " + current.answer;
+    saveMistake();
+  }
+  updateUI();
+}
+
+function checkTyped(){
+  if(!current || current.done || current.type !== "typedVocab") return;
+  current.done = true;
+  const val = $("typedAnswer").value;
+  const ok = accepted(val, current.accepted || [current.answer]);
+
+  if(ok){
+    score += current.fromReview ? 2 : 1;
+    $("feedback").className = "feedback ok";
+    $("feedback").textContent = "נכון. " + current.explain;
+    removeReviewed();
+  } else {
+    $("feedback").className = "feedback bad";
+    let msg = "התשובה: " + current.answer + ".";
+    if(current.vocabItem && !current.fromReview){
+      const id = current.vocabItem.id;
+      vocabWrongCount[id] = (vocabWrongCount[id] || 0) + 1;
+      if(vocabWrongCount[id] >= 3){
+        skippedAfterThree++;
+        msg += " זו טעות שלישית, ממשיכים הלאה.";
+      } else {
+        putBackRandom(current.vocabItem);
+        msg += " המילה תחזור בהמשך.";
+      }
+    }
+    $("feedback").textContent = msg;
+    saveMistake();
+  }
+  updateUI();
+}
+
+$("checkTyped").addEventListener("click", checkTyped);
+$("typedAnswer").addEventListener("keydown", e => {
+  if(e.key === "Enter"){
+    if(current && current.done){
+      qnum++;
+      render();
+    } else {
+      checkTyped();
+    }
+  }
+});
+
+$("nextBtn").addEventListener("click", () => {
+  qnum++;
+  render();
+});
+
+$("resetBtn").addEventListener("click", () => {
+  score = 0;
+  qnum = 1;
+  mistakes = [];
+  reviewMode = false;
+  resetVocabDeck();
+  $("reviewBtn").textContent = "תרגל טעויות";
+  render();
+});
+
+$("reviewBtn").addEventListener("click", () => {
+  reviewMode = !reviewMode;
+  $("reviewBtn").textContent = reviewMode ? "חזור לתרגול רגיל" : "תרגל טעויות";
+  render();
+});
+
+$("counterToggle").addEventListener("click", () => {
+  hideCounter = !hideCounter;
+  render();
+});
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    mode = tab.dataset.mode;
+    reviewMode = false;
+    $("reviewBtn").textContent = "תרגל טעויות";
+    qnum = 1;
+    render();
+  });
+});
+
+resetVocabDeck();
+render();
+</script>
+</body>
+</html>
